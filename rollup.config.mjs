@@ -44,6 +44,7 @@ export default [
       'commander',
       'globby',
       'vue-eslint-parser',
+    '@vue/compiler-sfc',
       'opener',
       'http',
       'ws',
