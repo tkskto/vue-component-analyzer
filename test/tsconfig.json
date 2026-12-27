@@ -1,6 +1,10 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
+    "lib": ["ESNext", "DOM"],
+    "types": ["node", "jest"],
+    // Keep baseUrl for the analyzer’s path mapping fixtures until TypeScript 7.
+    "ignoreDeprecations": "6.0",
     "baseUrl": "..",
     "paths": {
       "@@/*": ["./*"],
