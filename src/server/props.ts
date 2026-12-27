@@ -20,7 +20,17 @@ export function getProps(ast: File, source: string): string {
   function declaration(node: Node): string {
     if (node.type === 'CallExpression' && node.callee.type === 'Identifier') {
       if (node.callee.name === 'withDefaults' && node.arguments[0]) {
-        return declaration(node.arguments[0]);
+        const [props, defaults] = node.arguments;
+        const value = declaration(props);
+
+        // Runtime props do not support withDefaults. Keep their original report.
+        return defaults && value.startsWith('defineProps<')
+          ? `withDefaults(${value}(), ${beautify(text(defaults))})`
+          : value;
+      }
+
+      if (node.callee.name === 'defineModel') {
+        return text(node);
       }
 
       if (node.callee.name === 'defineProps') {
@@ -39,6 +49,8 @@ export function getProps(ast: File, source: string): string {
     return '';
   }
 
+  const declarations: string[] = [];
+
   for (const statement of ast.program.body) {
     if (statement.type === 'ExportDefaultDeclaration') {
       const exported = statement.declaration;
@@ -49,24 +61,30 @@ export function getProps(ast: File, source: string): string {
           if (prop.type === 'ObjectProperty' && !prop.computed &&
             ((prop.key.type === 'Identifier' && prop.key.name === 'props') ||
              (prop.key.type === 'StringLiteral' && prop.key.value === 'props'))) {
-            return beautify(`props: ${text(prop.value)}`, {preserve_newlines: false});
+            declarations.push(beautify(`props: ${text(prop.value)}`, {preserve_newlines: false}));
           }
         }
       }
     }
 
-    const expressions = statement.type === 'VariableDeclaration'
-      ? statement.declarations.map(item => item.init)
-      : [statement.type === 'ExpressionStatement' ? statement.expression : null];
+    if (statement.type === 'ExpressionStatement') {
+      declarations.push(declaration(statement.expression));
+    }
 
-    for (const expression of expressions) {
-      const result = expression && declaration(expression);
+    if (statement.type === 'VariableDeclaration') {
+      for (const {id, init} of statement.declarations) {
+        const value = init && declaration(init);
 
-      if (result) {
-        return result;
+        if (value) {
+          const hasDefault = id.type === 'ObjectPattern' && id.properties.some(prop =>
+            prop.type === 'ObjectProperty' && prop.value.type === 'AssignmentPattern',
+          );
+
+          declarations.push(hasDefault ? `const ${text(id)} = ${value}${value.endsWith('>') ? '()' : ''}` : value);
+        }
       }
     }
   }
 
-  return '';
+  return declarations.filter(Boolean).join('\n');
 }

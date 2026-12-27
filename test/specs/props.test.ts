@@ -249,10 +249,13 @@ describe('props test', () => {
 
     expect(declaration).toStrictEqual({
       name: `/test/fixture/${filename}.vue`,
-      props: `defineProps<{
+      props: `withDefaults(defineProps<{
     title: string,
     likes?: number
-}>`,
+}>(), {
+    title: 'title',
+    likes: 3,
+})`,
       size: 175,
       lastModifiedTime: 0,
       children: [],
