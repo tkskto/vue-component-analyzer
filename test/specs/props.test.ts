@@ -226,6 +226,16 @@ describe('props test', () => {
   });
 
 
+  it('reports destructured defaults and multiple model declarations together', () => {
+    const report = getImportDeclarationTree(join(fixturesDir, 'propsTest/defineModelWithDestructuredDefaults.vue'), [], true);
+
+    expect(report.props).toBe(`const { count: total = 0 } = defineProps<{
+    count?: number
+}>()
+defineModel<number>({ default: 1 })
+defineModel<string>('label', { required: true })`);
+  });
+
   it('definePropsWithDefaults.vue', () => {
     const filename = 'propsTest/definePropsWithDefaults';
     const declaration = getImportDeclarationTree(join(fixturesDir, `${filename}.vue`), [], true);
@@ -249,10 +259,13 @@ describe('props test', () => {
 
     expect(declaration).toStrictEqual({
       name: `/test/fixture/${filename}.vue`,
-      props: `defineProps<{
+      props: `withDefaults(defineProps<{
     title: string,
     likes?: number
-}>`,
+}>(), {
+    title: 'title',
+    likes: 3,
+})`,
       size: 175,
       lastModifiedTime: 0,
       children: [],
