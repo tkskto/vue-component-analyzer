@@ -27,17 +27,3 @@ it('ignores unrelated props identifiers and preserves literals containing commen
   expect(component.getFileReport(true).props).toContain('https://example.org');
   expect(component.getFileReport(true).props).not.toContain('wrong');
 });
-
-it('reports destructured defaults and multiple model declarations together', () => {
-  const component = new VueComponent('App.vue', `<script setup lang="ts">
-    const { count: total = 0 } = defineProps<{count?: number}>()
-    const value = defineModel<number>({ default: 1 })
-    const label = defineModel<string>('label', { required: true })
-  </script>`);
-
-  expect(component.getFileReport(true).props).toBe(`const { count: total = 0 } = defineProps<{
-    count?: number
-}>()
-defineModel<number>({ default: 1 })
-defineModel<string>('label', { required: true })`);
-});
