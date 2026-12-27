@@ -19,7 +19,7 @@ export class VueComponent {
 
   private _srcAttribute: string;
 
-  constructor(filename: string, contents: string, stats?: Stats) {
+  constructor(filename: string, contents: string, stats?: Stats, absolutePath = filename) {
     this._filename = filename;
     this._lastModifiedTime = stats?.mtimeMs || 0;
     this._size = stats?.size || 0;
@@ -48,7 +48,7 @@ export class VueComponent {
         });
 
         this._importDeclaration.push(...ast.program.body.filter(node => node.type === 'ImportDeclaration'));
-        this._props = getProps(ast, block.content) || this._props;
+        this._props = getProps(ast, block.content, absolutePath) || this._props;
       } catch (error) {
         console.warn(`Could not parse script in ${filename}`, error);
       }

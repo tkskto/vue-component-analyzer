@@ -39,6 +39,8 @@ export default [
     ],
     external: [
       'fs',
+    'node:fs',
+    'node:module',
       'path',
       'mkdirp',
       'commander',

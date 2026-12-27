@@ -43,7 +43,7 @@ export const getImportDeclarationTree = (fileName: string, parents: string[] = [
   }
 
   const contents = readFileSync(filename, 'utf-8');
-  const component = new VueComponent(shortFilename, contents, stat);
+  const component = new VueComponent(shortFilename, contents, stat, filename);
   const getNextDeclaration = (source: string) => {
     const nextFilename = resolveFile(source, filename);
 
