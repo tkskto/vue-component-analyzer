@@ -50,8 +50,8 @@ jobs:
         with:
           name: package-tarball
           path: .
-      # publish for npm package.
-      - run: npm publish *.tgz --provenance --access public
+      - name: Stage npm package for maintainer approval
+        run: npx --yes npm@11.19.1 stage publish *.tgz --provenance --access public
       # publish for GitHub Package.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
