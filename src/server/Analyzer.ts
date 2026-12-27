@@ -57,14 +57,8 @@ export const getImportDeclarationTree = (fileName: string, parents: string[] = [
   };
 
   try {
-    // if we get, read imported file recursive.
-    for (let i = 0, len = component.importDeclaration.length; i < len; i++) {
-      // TODO: support other types? (value might be RegExp, or number, boolean.)
-      const source = String(component.importDeclaration[i].source.value);
-
-      if (source) {
-        getNextDeclaration(source);
-      }
+    for (const source of component.imports) {
+      getNextDeclaration(source);
     }
 
     if (component.srcAttribute) {

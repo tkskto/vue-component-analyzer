@@ -366,3 +366,12 @@ describe('import declaration test', () => {
     });
   });
 });
+
+it('follows literal async imports and skips type-only and computed imports', () => {
+  const report = getImportDeclarationTree(join(fixturesDir, 'declarationTest/async.vue'));
+
+  expect(report.children.map(child => child.name)).toEqual([
+    '/test/components/child.vue',
+    '/test/components/child2.vue',
+  ]);
+});

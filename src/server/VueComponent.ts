@@ -1,6 +1,6 @@
 import {babelParse, parse as parseSFC} from '@vue/compiler-sfc';
 import {FileReport} from '../../types';
-import type {ImportDeclaration} from '@babel/types';
+import {getImports} from './imports';
 import {getProps} from './props';
 import {Stats} from 'fs';
 
@@ -15,7 +15,7 @@ export class VueComponent {
 
   private _children: FileReport[] = [];
 
-  private _importDeclaration: ImportDeclaration[] = [];
+  private _imports: string[] = [];
 
   private _srcAttribute: string;
 
@@ -47,7 +47,7 @@ export class VueComponent {
           plugins: ['decorators-legacy', 'typescript', ...(block.lang === 'ts' ? [] : ['jsx' as const])],
         });
 
-        this._importDeclaration.push(...ast.program.body.filter(node => node.type === 'ImportDeclaration'));
+        this._imports.push(...getImports(ast));
         this._props = getProps(ast, block.content, absolutePath) || this._props;
       } catch (error) {
         console.warn(`Could not parse script in ${filename}`, error);
@@ -59,8 +59,8 @@ export class VueComponent {
     this._children.push(report);
   }
 
-  get importDeclaration(): ImportDeclaration[] {
-    return this._importDeclaration;
+  get imports(): string[] {
+    return this._imports;
   }
 
   get srcAttribute(): string {
