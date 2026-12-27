@@ -1,13 +1,8 @@
+import {babelParse, parse as parseSFC} from '@vue/compiler-sfc';
 import {FileReport} from '../../types';
-import {parse, type AST} from 'vue-eslint-parser';
-import {getImportDeclaration, getPropsDeclarationSyntax} from './utils';
+import {getImports} from './imports';
+import {getProps} from './props';
 import {Stats} from 'fs';
-
-const parserOption = {
-  ecmaVersion: 'latest',
-  sourceType: 'module',
-  parser: '@typescript-eslint/parser',
-};
 
 export class VueComponent {
   private _filename = '';
@@ -16,73 +11,47 @@ export class VueComponent {
 
   private _size = 0;
 
-  private _template = '';
-
-  private _style = '';
-
   private _props = '';
 
   private _children: FileReport[] = [];
 
-  private _importDeclaration: AST.ESLintImportDeclaration[] = [];
+  private _imports: string[] = [];
 
   private _srcAttribute: string;
 
-  constructor(filename: string, contents: string, stats?: Stats) {
+  constructor(filename: string, contents: string, stats?: Stats, absolutePath = filename) {
     this._filename = filename;
     this._lastModifiedTime = stats?.mtimeMs || 0;
     this._size = stats?.size || 0;
 
-    // get each part from text of file.
-    const templateBody = contents.match(/(?<template><template>[\s\S]*<\/template>)/u);
+    const {descriptor, errors} = parseSFC(contents, {filename});
 
-    // support src, lang, setup attribute.
-    const scriptBody = contents.match(/(?<script><script[\s\S]*>[\s\S]*<\/script>)/u);
-    const styleBody = contents.match(/(?<style><style>[\s\S]*<\/style>)/u);
-
-    this._template = templateBody?.groups?.template || '';
-    this._style = styleBody?.groups?.style || '';
-
-    const scriptString = scriptBody?.groups?.script || '';
-
-    try {
-      // using vue-eslint-parser package.
-      const esLintProgram: AST.ESLintProgram = parse(scriptString, parserOption);
-
-      // get props from parser results.
-      if (esLintProgram.tokens) {
-        this._props = this.getProps(esLintProgram.tokens);
-      }
-
-      this._importDeclaration = getImportDeclaration(esLintProgram.body);
-    } catch (err: unknown) {
-      console.error('something went wrong at pars.');
-
-      throw err;
+    for (const error of errors) {
+      console.warn(filename, error.message);
     }
 
-    const scriptSrc = scriptString.match(/<script src="(?<src>[\s\S]*)">/u);
+    this._srcAttribute = descriptor.script?.src || '';
 
-    this._srcAttribute = scriptSrc?.groups?.src || '';
-  }
+    const blocks = [descriptor.script, descriptor.scriptSetup]
+      .filter(block => block !== null)
+      .sort((a, b) => a.loc.start.offset - b.loc.start.offset);
 
-  private getProps(tokens: AST.Token[]): string {
-    try {
-      const propsDeclaration = getPropsDeclarationSyntax(tokens);
-
-      if (propsDeclaration) {
-        return propsDeclaration;
+    for (const block of blocks) {
+      if (block.src) {
+        continue;
       }
 
-      return '';
-    } catch (err) {
-      console.warn('failed to analyze props.');
+      try {
+        const ast = babelParse(block.content, {
+          sourceType: 'module',
+          plugins: ['decorators-legacy', 'typescript', ...(block.lang === 'ts' ? [] : ['jsx' as const])],
+        });
 
-      if (err instanceof Error) {
-        console.error(err.message);
+        this._imports.push(...getImports(ast));
+        this._props = getProps(ast, block.content, absolutePath) || this._props;
+      } catch (error) {
+        console.warn(`Could not parse script in ${filename}`, error);
       }
-
-      return '';
     }
   }
 
@@ -90,8 +59,8 @@ export class VueComponent {
     this._children.push(report);
   }
 
-  get importDeclaration(): AST.ESLintImportDeclaration[] {
-    return this._importDeclaration;
+  get imports(): string[] {
+    return this._imports;
   }
 
   get srcAttribute(): string {

@@ -1,50 +1,7 @@
-import type {AST} from 'vue-eslint-parser';
 import {model} from './Model';
 import {existsSync} from 'fs';
 import {resolve, extname, dirname, normalize} from 'path';
 import {type TsConfigJson} from 'get-tsconfig';
-import {TokenProcessor} from './tokenProcessor';
-
-/**
- * get only Import Declaration syntax.
- * @param {Node[]} nodeArr
- */
-export const getImportDeclaration = (nodeArr: (AST.ESLintStatement | AST.ESLintModuleDeclaration)[]): AST.ESLintImportDeclaration[] => {
-  return nodeArr.filter((node) => node.type === 'ImportDeclaration') as AST.ESLintImportDeclaration[];
-};
-
-/**
- * get Declaration syntax from Tokens.
- * @param tokens
- * @returns {string}
- */
-export const getPropsDeclarationSyntax = (tokens: AST.Token[]): string => {
-  let isInTargetToken = false;
-  let processor: TokenProcessor | null = null;
-
-  for (const token of tokens) {
-    const {type, value} = token;
-
-    // waiting to see starting the declaration of target.
-    if (type === 'Identifier' && value === 'defineProps') {
-      isInTargetToken = true;
-      processor = new TokenProcessor();
-      processor.add(type, value);
-    } else if (!isInTargetToken && type === 'Identifier' && value === 'props') {
-      isInTargetToken = true;
-      processor = new TokenProcessor();
-      processor.add(type, value);
-    } else if (isInTargetToken) {
-      processor?.add(type, value);
-
-      if (processor?.isEnd(value)) {
-        break;
-      }
-    }
-  }
-
-  return processor?.finish() || '';
-};
 
 const resolveImport = (_filename: string, dirnameOfCurrentFile: string, tsconfigPathMapping: Map<string, string>, resourceRoot: string): string => {
   if (_filename.startsWith('../') || _filename.startsWith('./')) {

@@ -2,11 +2,11 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "types": [
-      "vue-eslint-parser",
       "express",
       "ws",
       "node"
     ],
+    "rootDir": "..",
     "outDir": "../../.temp"
   },
   "include": [

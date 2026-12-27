@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.12.0
+
+### Enhancements
+
+*   Parse Vue single-file components with `@vue/compiler-sfc` and preserve the order of script blocks \#536 and \#539.
+*   Show `defineModel` declarations and default values from `withDefaults` and destructured props \#540.
+*   Expand supported local and imported TypeScript prop types. Keep the original declaration when a type cannot be resolved \#541.
+*   Follow dynamic imports with string literal paths, including asynchronous Vue components \#542.
+
+### Changes
+
+*   Exclude type-only imports from the dependency tree and reference counts \#542.
+*   Stage npm releases for maintainer approval. GitHub Packages continues to publish automatically.
+
 ## 0.11.1
 
 ### Enhancements
