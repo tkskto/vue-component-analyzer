@@ -43,7 +43,9 @@ export class Seed {
   }
 
   private renderProps(): string {
-    return this._props ? `<pre class="file__props">${this._props}</pre>` : '';
+    const text = this._props.replace(/&/gu, '&amp;').replace(/</gu, '&lt;').replace(/>/gu, '&gt;');
+
+    return text ? `<pre class="file__props">${text}</pre>` : '';
   }
 
   private renderMetaData(): string {

@@ -17,3 +17,13 @@ describe('SFC blocks', () => {
     expect(component.importDeclaration.map(item => item.source.value)).toEqual(['./A.vue', './B.vue']);
   });
 });
+
+it('ignores unrelated props identifiers and preserves literals containing comment markers', () => {
+  const component = new VueComponent('App.vue', `<script setup>
+    const unrelated = {props: ['wrong']}
+    const props = defineProps({url: {default: 'https://example.org'}})
+  </script>`);
+
+  expect(component.getFileReport(true).props).toContain('https://example.org');
+  expect(component.getFileReport(true).props).not.toContain('wrong');
+});
