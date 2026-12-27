@@ -1,6 +1,8 @@
 import {FORMAT} from './Constant';
 
 class Model {
+  templateUsage = false;
+
   private _resourceRoot = '.';
 
   private _format = FORMAT.BROWSER;

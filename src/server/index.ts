@@ -49,6 +49,7 @@ export const analyzeFromCLI = async (): Promise<void> => {
   // get commander options.
   const argv = getOptions(process.argv);
 
+  model.templateUsage = Boolean(argv.templateUsage);
   model.resourceRoot = argv.dir;
   model.format = argv.format;
   model.outDirectory = argv.out;
@@ -63,7 +64,7 @@ export const analyzeFromCLI = async (): Promise<void> => {
     model.tsconfigPathMapping = pathMaps;
   }
 
-  if (argv.format !== FORMAT.BROWSER && argv.format !== FORMAT.JSON && argv.format !== FORMAT.BOTH) {
+  if (argv.format !== FORMAT.BROWSER && argv.format !== FORMAT.JSON && argv.format !== FORMAT.BOTH && argv.format !== FORMAT.HTML) {
     console.error(`not support ${argv.format} format.`);
   }
 

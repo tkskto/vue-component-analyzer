@@ -10,6 +10,7 @@ export interface FileReport {
   props: string,
   size: number,
   lastModifiedTime: number,
+  referencedByTag?: boolean,
   children: FileReport[]
 }
 

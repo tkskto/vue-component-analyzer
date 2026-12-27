@@ -9,6 +9,8 @@ export class Seed {
 
   private _props: string; // props string
 
+  private referencedByTag?: boolean;
+
   private _fileSize: number; // this file size. (in byte)
 
   private _lastModifiedTime: number; // Last modified time of this file.
@@ -23,6 +25,7 @@ export class Seed {
    * @param _model - Model instance.
    */
   constructor(file: FileReport, count: number, private _model: Model) {
+    this.referencedByTag = file.referencedByTag;
     this._name = file.name;
     this._props = file.props;
     this._fileSize = file.size;
@@ -58,6 +61,10 @@ export class Seed {
     }
 
     metaString += `<span class="file__meta meta__lastUpdated">LastUpdated: ${lastUpdated} days ago</span>`;
+
+    if (this.referencedByTag !== undefined) {
+      metaString += `<span class="file__meta">Template tag: ${this.referencedByTag ? 'yes' : 'no'}</span>`;
+    }
 
     return metaString;
   }

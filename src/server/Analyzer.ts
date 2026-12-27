@@ -51,7 +51,7 @@ export const getImportDeclarationTree = (fileName: string, parents: string[] = [
       if (parents.includes(nextFilename)) {
         console.warn(`Circular dependency detected between ${nextFilename} and ${filename}`);
       } else {
-        component.addChildReport(getImportDeclarationTree(nextFilename, ancestorList, isTest));
+        component.addChildReport(getImportDeclarationTree(nextFilename, ancestorList, isTest), source);
       }
     }
   };

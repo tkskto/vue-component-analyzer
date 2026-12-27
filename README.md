@@ -45,6 +45,13 @@ npm exec vca -- --dir .
 *   `-f` or `--format` : report type. choose one from [browser | json | html]. default is `browser`.
 *   `-o` or `--out` : output directory. JSON or HTML file will output here.
 *   `-p` or `--port` : select a port number for the local server.
+*   `--template-usage` adds a tag usage indicator for default imports of Vue components in `<script setup>`. For example, `import UserCard from './Card.vue'` matches both `<UserCard />` and `<user-card />`. The JSON field `referencedByTag` is absent when the check does not apply. A value of `false` only means the tag was not found. A component can still be used in an expression such as `<component :is="UserCard" />`.
+
+### What the analyzer follows
+
+The tree follows static imports and string literal calls such as `import('./Card.vue')` in Vue scripts. Type-only imports are excluded. Computed paths, framework auto-imports and re-exports through JavaScript or TypeScript files are not traced.
+
+The props report includes `defineModel`, `withDefaults` and destructured defaults. The Vue compiler expands supported local and imported prop types. Install TypeScript alongside the analyzer for module and tsconfig alias resolution. If resolution fails, the report keeps the original type expression.
 
 ## API
 

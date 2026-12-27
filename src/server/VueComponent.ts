@@ -1,5 +1,7 @@
 import {babelParse, parse as parseSFC} from '@vue/compiler-sfc';
 import {FileReport} from '../../types';
+import {model} from './Model';
+import {getTemplateUsage} from './templateUsage';
 import {getImports} from './imports';
 import {getProps} from './props';
 import {Stats} from 'fs';
@@ -16,6 +18,8 @@ export class VueComponent {
   private _children: FileReport[] = [];
 
   private _imports: string[] = [];
+
+  private usage = new Map<string, boolean>();
 
   private _srcAttribute: string;
 
@@ -48,6 +52,10 @@ export class VueComponent {
         });
 
         this._imports.push(...getImports(ast));
+        if (model.templateUsage && block === descriptor.scriptSetup && descriptor.template && !errors.length) {
+          this.usage = getTemplateUsage(ast, descriptor.template, filename);
+        }
+
         this._props = getProps(ast, block.content, absolutePath) || this._props;
       } catch (error) {
         console.warn(`Could not parse script in ${filename}`, error);
@@ -55,7 +63,13 @@ export class VueComponent {
     }
   }
 
-  public addChildReport(report: FileReport): void {
+  public addChildReport(report: FileReport, source: string): void {
+    const referenced = this.usage.get(source);
+
+    if (referenced !== undefined && report.name.endsWith('.vue')) {
+      report.referencedByTag = referenced;
+    }
+
     this._children.push(report);
   }
 
