@@ -29,5 +29,5 @@ it('retains imports and the original declaration if a type cannot be resolved', 
   </script>`);
 
   expect(component.getFileReport(true).props).toBe('defineProps<Props>');
-  expect(component.importDeclaration[0].source.value).toBe('./Child.vue');
+  expect(component.imports[0]).toBe('./Child.vue');
 });

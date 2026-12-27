@@ -14,7 +14,7 @@ describe('SFC blocks', () => {
       <script lang="ts" setup>import B from './B.vue'</script>
     `);
 
-    expect(component.importDeclaration.map(item => item.source.value)).toEqual(['./A.vue', './B.vue']);
+    expect(component.imports).toEqual(['./A.vue', './B.vue']);
   });
 });
 
