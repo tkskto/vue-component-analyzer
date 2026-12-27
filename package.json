@@ -48,7 +48,6 @@
     "access": "public"
   },
   "dependencies": {
-    "@typescript-eslint/parser": "8.77.0",
     "@vue/compiler-sfc": "3.5.48",
     "commander": "15.0.0",
     "ejs": "6.0.1",
@@ -58,10 +57,10 @@
     "js-beautify": "2.0.3",
     "mkdirp": "3.0.1",
     "opener": "1.5.2",
-    "vue-eslint-parser": "10.4.1",
     "ws": "8.23.0"
   },
   "devDependencies": {
+    "@babel/types": "7.29.20",
     "@mitsue/eslint-config": "8.0.0",
     "@rollup/plugin-commonjs": "29.0.3",
     "@rollup/plugin-json": "6.1.0",
@@ -77,6 +76,7 @@
     "@types/opener": "1.4.3",
     "@types/ws": "8.18.2",
     "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
     "eslint": "10.17.0",
     "husky": "9.1.7",
     "jest": "30.5.2",

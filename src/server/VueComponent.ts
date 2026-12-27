@@ -1,14 +1,8 @@
-import {parse as parseSFC} from '@vue/compiler-sfc';
+import {babelParse, parse as parseSFC} from '@vue/compiler-sfc';
 import {FileReport} from '../../types';
-import {parse, type AST} from 'vue-eslint-parser';
-import {getImportDeclaration, getPropsDeclarationSyntax} from './utils';
+import type {ImportDeclaration} from '@babel/types';
+import {getProps} from './props';
 import {Stats} from 'fs';
-
-const parserOption = {
-  ecmaVersion: 'latest',
-  sourceType: 'module',
-  parser: '@typescript-eslint/parser',
-};
 
 export class VueComponent {
   private _filename = '';
@@ -21,7 +15,7 @@ export class VueComponent {
 
   private _children: FileReport[] = [];
 
-  private _importDeclaration: AST.ESLintImportDeclaration[] = [];
+  private _importDeclaration: ImportDeclaration[] = [];
 
   private _srcAttribute: string;
 
@@ -48,33 +42,16 @@ export class VueComponent {
       }
 
       try {
-        const program = parse(block.content, parserOption);
+        const ast = babelParse(block.content, {
+          sourceType: 'module',
+          plugins: ['decorators-legacy', 'typescript', ...(block.lang === 'ts' ? [] : ['jsx' as const])],
+        });
 
-        this._importDeclaration.push(...getImportDeclaration(program.body));
-        this._props = this.getProps(program.tokens || []) || this._props;
+        this._importDeclaration.push(...ast.program.body.filter(node => node.type === 'ImportDeclaration'));
+        this._props = getProps(ast, block.content) || this._props;
       } catch (error) {
         console.warn(`Could not parse script in ${filename}`, error);
       }
-    }
-  }
-
-  private getProps(tokens: AST.Token[]): string {
-    try {
-      const propsDeclaration = getPropsDeclarationSyntax(tokens);
-
-      if (propsDeclaration) {
-        return propsDeclaration;
-      }
-
-      return '';
-    } catch (err) {
-      console.warn('failed to analyze props.');
-
-      if (err instanceof Error) {
-        console.error(err.message);
-      }
-
-      return '';
     }
   }
 
@@ -82,7 +59,7 @@ export class VueComponent {
     this._children.push(report);
   }
 
-  get importDeclaration(): AST.ESLintImportDeclaration[] {
+  get importDeclaration(): ImportDeclaration[] {
     return this._importDeclaration;
   }
 

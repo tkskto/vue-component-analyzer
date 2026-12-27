@@ -43,7 +43,6 @@ export default [
       'mkdirp',
       'commander',
       'globby',
-      'vue-eslint-parser',
     '@vue/compiler-sfc',
       'opener',
       'http',
