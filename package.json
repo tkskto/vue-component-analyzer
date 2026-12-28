@@ -60,7 +60,7 @@
     "ws": "8.23.4"
   },
   "devDependencies": {
-    "@babel/types": "7.29.20",
+    "@babel/types": "8.1.8",
     "@mitsue/eslint-config": "8.0.0",
     "@rollup/plugin-commonjs": "29.1.2",
     "@rollup/plugin-json": "6.2.0",
